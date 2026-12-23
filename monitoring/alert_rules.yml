@@ -1,0 +1,36 @@
+groups:
+  - name: srinutechguru_p04_host_alerts
+    interval: 30s
+    rules:
+      - alert: SrinuTechGuruHighCPUUsage
+        expr: srinutechguru_cpu_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+          project: p04-linux-monitoring-log-automation
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }} ({{ $value }}%)"
+          description: "CPU usage has remained above 80% for more than 5 minutes on {{ $labels.instance }} (env: {{ $labels.env }})."
+
+      - alert: SrinuTechGuruHighMemoryUsage
+        expr: srinutechguru_memory_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+          project: p04-linux-monitoring-log-automation
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }} ({{ $value }}%)"
+          description: "Memory usage has remained above 80% for more than 5 minutes on {{ $labels.instance }} (env: {{ $labels.env }})."
+
+      - alert: SrinuTechGuruHighDiskUsage
+        expr: srinutechguru_disk_usage_percent > 85
+        for: 2m
+        labels:
+          severity: critical
+          project: p04-linux-monitoring-log-automation
+        annotations:
+          summary: "Critical disk usage on {{ $labels.instance }} ({{ $value }}%)"
+          description: "Root disk usage has exceeded 85% for 2 minutes on {{ $labels.instance }} (env: {{ $labels.env }}). Check /var/log/srinutechguru and run log_cleanup.sh."
+
+
+### Note: for: 5m (CPU/RAM) and for: 2m (Disk) prevent noisy one-off spikes from firing false alerts; disk usage is marked critical because root disk exhaustion can halt logging and container runtimes.
