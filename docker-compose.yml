@@ -10,10 +10,13 @@ services:
     env_file:
       - .env
     environment:
-      - CPU_THRESHOLD=${CPU_THRESHOLD:-80} - MEM_THRESHOLD=${MEM_THRESHOLD:-80}
-      - DISK_THRESHOLD=${DISK_THRESHOLD:-85} - LOG_DIR=${LOG_DIR:-/var/log/srinutechguru}
+      - CPU_THRESHOLD=${CPU_THRESHOLD:-80}
+      - MEM_THRESHOLD=${MEM_THRESHOLD:-80}
+      - DISK_THRESHOLD=${DISK_THRESHOLD:-85}
+      - LOG_DIR=${LOG_DIR:-/var/log/srinutechguru}
       - TEXTFILE_DIR=${TEXTFILE_DIR:-/var/lib/node_exporter/textfile_collector}
-      - COMPRESS_DAYS=${COMPRESS_DAYS:-7} - RETENTION_DAYS=${RETENTION_DAYS:-30}
+      - COMPRESS_DAYS=${COMPRESS_DAYS:-7}
+      - RETENTION_DAYS=${RETENTION_DAYS:-30}
     volumes:
       - prom_textfile:/var/lib/node_exporter/textfile_collector
       - monitor_logs:/var/log/srinutechguru
@@ -36,13 +39,34 @@ services:
     networks:
       - p04-net
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: p04-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      - node-exporter
+    restart: unless-stopped
+    networks:
+      - p04-net
+
 volumes:
   prom_textfile:
   monitor_logs:
+  prometheus_data:
 
 networks:
   p04-net:
 
 
-
 ### Note:  Both containers share the prom_textfile volume so node-exporter reads srinutechguru_health.prom read-only (:ro) and exposes it on http://localhost:9100/metrics.
+
+### Note: --web.enable-lifecycle lets you hot-reload prometheus.yml or alert_rules.yml without restarting the container using curl -X POST http://localhost:9090/-/reload.
