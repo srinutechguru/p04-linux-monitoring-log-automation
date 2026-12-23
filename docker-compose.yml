@@ -1,0 +1,48 @@
+# Note: Monitor Agent + Prometheus Node Exporter)
+
+services:
+  monitor-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ${DOCKERHUB_USER:-srinutechguru}/p04-monitor-agent:v1.0.0
+    container_name: p04-monitor-agent
+    env_file:
+      - .env
+    environment:
+      - CPU_THRESHOLD=${CPU_THRESHOLD:-80} - MEM_THRESHOLD=${MEM_THRESHOLD:-80}
+      - DISK_THRESHOLD=${DISK_THRESHOLD:-85} - LOG_DIR=${LOG_DIR:-/var/log/srinutechguru}
+      - TEXTFILE_DIR=${TEXTFILE_DIR:-/var/lib/node_exporter/textfile_collector}
+      - COMPRESS_DAYS=${COMPRESS_DAYS:-7} - RETENTION_DAYS=${RETENTION_DAYS:-30}
+    volumes:
+      - prom_textfile:/var/lib/node_exporter/textfile_collector
+      - monitor_logs:/var/log/srinutechguru
+    restart: unless-stopped
+    networks:
+      - p04-net
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: p04-node-exporter
+    command:
+      - "--collector.textfile.directory=/textfile"
+    volumes:
+      - prom_textfile:/textfile:ro
+    ports:
+      - "${NODE_EXPORTER_PORT:-9100}:9100"
+    depends_on:
+      - monitor-agent
+    restart: unless-stopped
+    networks:
+      - p04-net
+
+volumes:
+  prom_textfile:
+  monitor_logs:
+
+networks:
+  p04-net:
+
+
+
+### Note:  Both containers share the prom_textfile volume so node-exporter reads srinutechguru_health.prom read-only (:ro) and exposes it on http://localhost:9100/metrics.
