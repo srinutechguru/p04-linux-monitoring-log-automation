@@ -1,0 +1,17 @@
+# Local environment & secrets (NEVER commit)
+.env
+*.env.local
+*.pem
+*.key
+
+# Runtime logs, metrics & compressed archives
+logs/
+metrics/
+*.log
+*.gz
+*.prom
+
+# OS & editor artifacts
+.DS_Store
+*.swp
+*.bak
