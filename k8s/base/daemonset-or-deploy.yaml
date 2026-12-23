@@ -1,0 +1,96 @@
+# Uses a Deployment with two containers in the same pod sharing prom-textfile:
+
+# monitor-agent runs system_health.sh + crond and writes srinutechguru_health.prom.
+
+# node-exporter reads /textfile read-only and serves Prometheus metrics on port 9100.
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: p04-monitor-agent
+  labels:
+    app: p04-monitor-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: p04-monitor-agent
+  template:
+    metadata:
+      labels:
+        app: p04-monitor-agent
+    spec:
+      containers:
+        - name: monitor-agent
+          image: srinutechguru/p04-monitor-agent:v1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CPU_THRESHOLD
+              value: "80"
+            - name: MEM_THRESHOLD
+              value: "80"
+            - name: DISK_THRESHOLD
+              value: "85"
+            - name: LOG_DIR
+              value: "/var/log/srinutechguru"
+            - name: TEXTFILE_DIR
+              value: "/var/lib/node_exporter/textfile_collector"
+            - name: COMPRESS_DAYS
+              value: "7"
+            - name: RETENTION_DAYS
+              value: "30"
+          volumeMounts:
+            - name: prom-textfile
+              mountPath: /var/lib/node_exporter/textfile_collector
+            - name: monitor-logs
+              mountPath: /var/log/srinutechguru
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
+
+        - name: node-exporter
+          image: prom/node-exporter:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--collector.textfile.directory=/textfile"
+          ports:
+            - name: metrics
+              containerPort: 9100
+          volumeMounts:
+            - name: prom-textfile
+              mountPath: /textfile
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: 9100
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 9100
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+
+      volumes:
+        - name: prom-textfile
+          emptyDir: {}
+        - name: monitor-logs
+          emptyDir: {}
+
+
+
+### Note: On multi-node production clusters (e.g., AWS EKS), you can change kind: Deployment to kind: DaemonSet (and remove replicas: 1) so every node runs its own lightweight monitor agent.
