@@ -1,0 +1,42 @@
+================================================================================
+p04-linux-monitoring-log-automation | JENKINS + ARGOCD GITOPS GUIDE
+Author: SrinuTechGuru (https://www.srinutechguru.com/)
+================================================================================
+
+1. REQUIRED JENKINS CREDENTIALS (MATCHES P01, P02 & P03)
+--------------------------------------------------------
+  - sonarqube-token  (Secret text)            -> http://localhost:9000 token
+  - dockerhub-creds  (Username with password) -> srinutechguru Docker Hub login
+  - github-creds     (Username with password) -> GitHub PAT (repo scope)
+
+2. REGISTER ARGOCD APPLICATIONSET (ONE-TIME)
+----------------------------------------------
+  kubectl apply -f argocd/applicationset.yaml
+  kubectl get applications -n argocd | grep p04
+  ArgoCD UI: https://192.168.97.202/
+
+3. CREATE JENKINS GITOPS JOB
+----------------------------
+  - New Item -> Name: p04-gitops-pipeline -> Type: Pipeline
+  - Definition: Pipeline script from SCM -> Git
+  - Repository URL: https://github.com/srinutechguru/p04-linux-monitoring-log-automation.git
+  - Branch: */main
+  - Script Path: Jenkinsfile.gitops
+
+4. EXECUTE & VALIDATE
+---------------------
+Click "Build Now". After Stage 8 finishes:
+  git pull origin main && git log -n 1 --oneline
+  # Expected: <sha> chore(gitops): bump dev image tag to v1.0.<N> [skip ci]
+
+  kubectl get deploy p04-monitor-agent -n p04-dev \
+    -o jsonpath='{.spec.template.spec.containers[0].image}' && echo ""
+  # Expected: srinutechguru/p04-monitor-agent:v1.0.<N>
+
+5. SAFE ROLLBACK (WHEN selfHeal: true IS ENABLED)
+-------------------------------------------------
+  git revert <bad_commit_sha> --no-edit
+  git push origin main
+================================================================================
+
+

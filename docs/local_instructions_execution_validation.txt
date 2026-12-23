@@ -1,0 +1,41 @@
+================================================================================
+p04-linux-monitoring-log-automation | LOCAL HOST & DOCKER COMPOSE GUIDE
+Author: SrinuTechGuru (https://www.srinutechguru.com/)
+================================================================================
+
+1. RUN DIRECTLY ON MAC MINI / LINUX HOST
+----------------------------------------
+  cp .env.example .env
+  chmod +x scripts/*.sh
+  ./scripts/autofix.sh
+  LOG_DIR=./logs TEXTFILE_DIR=./metrics ./scripts/system_health.sh
+  cat ./metrics/srinutechguru_health.prom
+
+Sample Output:
+  2026-12-23 20:03:00 | host=Mac-mini | cpu=14% | mem=50% | disk=42% | status=OK
+  # HELP srinutechguru_cpu_usage_percent Current CPU usage percentage
+  # TYPE srinutechguru_cpu_usage_percent gauge
+  srinutechguru_cpu_usage_percent 14
+  srinutechguru_memory_usage_percent 50
+  srinutechguru_disk_usage_percent 42
+
+2. START CONTAINERIZED MONITOR AGENT + NODE EXPORTER
+----------------------------------------------------
+  docker compose up -d --build
+  docker compose ps
+  curl -sf http://localhost:9100/metrics | grep srinutechguru_
+
+3. TEST LOG CLEANUP (DRY RUN)
+-----------------------------
+  mkdir -p ./logs/archive
+  touch -d "10 days ago" ./logs/old_test.log 2>/dev/null || touch -t 202612100000 ./logs/old_test.log
+  LOG_DIR=./logs COMPRESS_DAYS=7 RETENTION_DAYS=30 ./scripts/log_cleanup.sh
+  ls -la ./logs/archive/
+
+4. CLEANUP
+----------
+  docker compose down -v
+  rm -rf ./logs ./metrics
+================================================================================
+
+###  Note: On macOS, touch -t YYYYMMDDhhmm sets an older modification date because BSD touch doesn't support -d "10 days ago".
