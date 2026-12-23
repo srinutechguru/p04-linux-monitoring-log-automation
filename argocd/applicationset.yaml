@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: p04-linux-monitor-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: p04-dev
+          - env: qa
+            namespace: p04-qa
+          - env: perf
+            namespace: p04-perf
+          - env: uat
+            namespace: p04-uat
+          - env: pre-prod
+            namespace: p04-pre-prod
+          - env: prod
+            namespace: p04-prod
+  template:
+    metadata:
+      name: "p04-{{env}}"
+      labels:
+        app: p04-linux-monitoring-log-automation
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/p04-linux-monitoring-log-automation.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
