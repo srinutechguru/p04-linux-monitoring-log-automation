@@ -1,0 +1,41 @@
+================================================================================
+p04-linux-monitoring-log-automation | JENKINS DIRECT CI/CD EXECUTION GUIDE
+Author: SrinuTechGuru (https://www.srinutechguru.com/)
+================================================================================
+
+1. REQUIRED JENKINS CREDENTIALS (MATCHES P01, P02 & P03)
+--------------------------------------------------------
+Path: Manage Jenkins -> Credentials -> System -> Global credentials
+  - sonarqube-token      (Secret text)            -> http://localhost:9000 token
+  - dockerhub-creds      (Username with password) -> srinutechguru Docker Hub login
+  - kind-cka-kubeconfig  (Secret file)            -> ~/.kube/config (context: kind-cka)
+
+Note: Slack Notification plugin is configured once globally under
+  Manage Jenkins -> System -> Slack (Channel: #srinutechguru-cicd).
+
+2. CREATE JENKINS JOB
+---------------------
+  - New Item -> Name: p04-direct-pipeline -> Type: Pipeline
+  - Definition: Pipeline script from SCM -> Git
+  - Repository URL: https://github.com/srinutechguru/p04-linux-monitoring-log-automation.git
+  - Branch: */main
+  - Script Path: Jenkinsfile
+
+3. EXECUTE & APPROVE
+--------------------
+Click "Build Now".
+Stages 1–7 run automatically (Checkout, bash -n syntax check, SonarQube,
+Kustomize validation, Docker build, Trivy scan, Docker Hub push).
+Stages 8–13 pause for approval in Slack (#srinutechguru-cicd) and Jenkins UI:
+  dev-manager -> qa-manager -> perf-manager -> uat-manager -> preprod-manager -> prod-manager
+
+4. VALIDATE ON LOCAL KIND CLUSTER (cka)
+---------------------------------------
+  kubectl get pods,svc -n p04-dev
+  kubectl logs -n p04-dev deploy/p04-monitor-agent -c monitor-agent
+  kubectl port-forward -n p04-dev svc/p04-node-exporter-svc 9100:9100
+  curl -sf http://localhost:9100/metrics | grep srinutechguru_
+================================================================================
+
+
+#### Note: Because the pod has two containers (monitor-agent and node-exporter), pass -c monitor-agent to kubectl logs to inspect the health script output.
