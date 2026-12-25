@@ -20,4 +20,3 @@ find "$ARCHIVE_DIR" -type f -name "*.gz" -mtime +"$RETENTION_DAYS" -delete
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Log cleanup complete."
 
 
-### Note: -maxdepth 1 ensures find only touches active .log files in $LOG_DIR and doesn't re-process the archive/ subdirectory.

@@ -26,4 +26,3 @@ patches:
         path: /spec/template/spec/containers/0/env/2/value
         value: "80"
 
-### Note: dev relaxes alert thresholds to 90% to avoid noisy lab alerts, while prod tightens them to 75% CPU / 75% RAM / 80% disk for earlier warnings.

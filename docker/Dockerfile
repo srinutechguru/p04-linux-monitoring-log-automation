@@ -24,4 +24,3 @@ CMD ["sh", "-c", "/opt/srinutechguru/scripts/system_health.sh && crond -f -l 8"]
 
 
 
-### Note: Runs system_health.sh once immediately on container startup so srinutechguru_health.prom exists right away, then keeps crond in the foreground (-f) at log level 8 (-l 8).

@@ -145,4 +145,3 @@ EOT
 }
 
 
-### Note: The [skip ci] tag in the commit message prevents infinite Jenkins webhook loops after Stage 8 pushes the updated k8s/overlays/dev/kustomization.yaml.

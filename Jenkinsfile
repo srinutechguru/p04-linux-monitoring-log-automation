@@ -276,4 +276,3 @@ pipeline {
 
 
 
-### Note: Uses -f docker/Dockerfile . with the repository root as the Docker build context so COPY scripts/ and COPY config/ resolve properly.

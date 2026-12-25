@@ -27,4 +27,3 @@ fi
 
 
 
-###  Note: Runs safely on both macOS and Linux using temporary ./logs and ./metrics folders (which are already in .gitignore).
