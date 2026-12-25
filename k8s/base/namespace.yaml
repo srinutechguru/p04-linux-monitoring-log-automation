@@ -4,4 +4,3 @@ metadata:
   name: p04-monitor
 
 
-## Note: Default namespace for base builds; overridden cleanly in each overlay (p04-dev through p04-prod).

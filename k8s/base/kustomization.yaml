@@ -17,4 +17,3 @@ images:
     newTag: v1.0.0
 
 
-#### Note: Used the modern labels: field so kubectl kustomize produces zero deprecation warnings in Kubernetes v1.35.0.

@@ -29,6 +29,3 @@ scrape_configs:
           env: "dev"
 
 
-##### Note: custom textfile collector metrics (srinutechguru_cpu_usage_percent, srinutechguru_memory_usage_percent, and srinutechguru_disk_usage_percent).
-
-#### Note: If you run Prometheus outside Docker Compose (directly on your Mac mini), replace node-exporter:9100 with localhost:9100 (or host.docker.internal:9100 if Prometheus runs in its own container).

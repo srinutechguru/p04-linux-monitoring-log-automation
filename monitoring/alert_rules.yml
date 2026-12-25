@@ -33,4 +33,3 @@ groups:
           description: "Root disk usage has exceeded 85% for 2 minutes on {{ $labels.instance }} (env: {{ $labels.env }}). Check /var/log/srinutechguru and run log_cleanup.sh."
 
 
-### Note: for: 5m (CPU/RAM) and for: 2m (Disk) prevent noisy one-off spikes from firing false alerts; disk usage is marked critical because root disk exhaustion can halt logging and container runtimes.

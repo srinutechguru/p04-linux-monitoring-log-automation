@@ -46,4 +46,3 @@ EOF
 
 
 
-### Note: Uses cat <<EOF> "$PROM_FILE" to atomically overwrite metrics so Prometheus node_exporter never reads duplicate or stale lines. Run chmod +x scripts/*.sh after saving.
